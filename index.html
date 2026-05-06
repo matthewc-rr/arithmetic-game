@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arithmetic Game</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #7c3aed;
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+
+    /* Difficulty selector */
+    .difficulty-bar {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .diff-btn {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #334155;
+      background: transparent;
+      color: #94a3b8;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .diff-btn:hover { border-color: #7c3aed; color: #c4b5fd; }
+
+    .diff-btn.active {
+      background: #7c3aed;
+      border-color: #7c3aed;
+      color: #fff;
+    }
+
+    /* Score board */
+    .scoreboard {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .score-card {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .score-card .label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .score-card .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .score-card.correct .value { color: #22c55e; }
+    .score-card.wrong   .value { color: #ef4444; }
+    .score-card.streak  .value { color: #f59e0b; }
+
+    /* Question card */
+    .question-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 36px 24px;
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .question-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #7c3aed, #06b6d4);
+    }
+
+    .question-text {
+      font-size: 2.8rem;
+      font-weight: 700;
+      letter-spacing: -1px;
+      color: #f1f5f9;
+      margin-bottom: 6px;
+    }
+
+    .op-label {
+      font-size: 0.75rem;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    /* Answer input */
+    .answer-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    #answer-input {
+      flex: 1;
+      padding: 14px 18px;
+      font-size: 1.4rem;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      color: #f1f5f9;
+      outline: none;
+      transition: border-color 0.15s;
+      text-align: center;
+    }
+
+    #answer-input:focus { border-color: #7c3aed; }
+    #answer-input.correct { border-color: #22c55e; background: #052e16; }
+    #answer-input.wrong   { border-color: #ef4444; background: #2d0a0a; }
+
+    #submit-btn {
+      padding: 14px 22px;
+      background: #7c3aed;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    #submit-btn:hover  { background: #6d28d9; }
+    #submit-btn:active { transform: scale(0.97); }
+
+    /* Feedback */
+    .feedback {
+      min-height: 28px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      transition: opacity 0.2s;
+    }
+
+    .feedback.correct { color: #22c55e; }
+    .feedback.wrong   { color: #ef4444; }
+
+    /* Next button */
+    #next-btn {
+      width: 100%;
+      padding: 14px;
+      background: #0f172a;
+      color: #7c3aed;
+      border: 2px solid #7c3aed;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    #next-btn:hover { background: #7c3aed; color: #fff; }
+
+    /* Reset */
+    .reset-row {
+      text-align: center;
+      margin-top: 18px;
+    }
+
+    #reset-btn {
+      background: transparent;
+      border: none;
+      color: #475569;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    #reset-btn:hover { color: #94a3b8; }
+
+    /* Progress */
+    .progress-bar-wrap {
+      background: #1e293b;
+      border-radius: 99px;
+      height: 6px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7c3aed, #06b6d4);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Arithmetic Game</h1>
+  <p class="subtitle">Answer as many as you can — no pressure, no timer.</p>
+
+  <div class="difficulty-bar">
+    <button class="diff-btn active" data-level="easy">Easy</button>
+    <button class="diff-btn" data-level="medium">Medium</button>
+    <button class="diff-btn" data-level="hard">Hard</button>
+  </div>
+
+  <div class="scoreboard">
+    <div class="score-card correct">
+      <div class="label">Correct</div>
+      <div class="value" id="score-correct">0</div>
+    </div>
+    <div class="score-card wrong">
+      <div class="label">Wrong</div>
+      <div class="value" id="score-wrong">0</div>
+    </div>
+    <div class="score-card streak">
+      <div class="label">Streak</div>
+      <div class="value" id="score-streak">0</div>
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="op-label" id="op-label">addition</div>
+    <div class="question-text" id="question-text">? + ? = ?</div>
+  </div>
+
+  <div class="answer-row">
+    <input type="number" id="answer-input" placeholder="Your answer" autocomplete="off" />
+    <button id="submit-btn">Check</button>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+  <button id="next-btn">Next Question →</button>
+
+  <div class="reset-row">
+    <button id="reset-btn">Reset scores</button>
+  </div>
+</div>
+
+<script>
+  const LEVELS = {
+    easy:   { ops: ['+', '-'],           range: [1, 10]  },
+    medium: { ops: ['+', '-', '×'],      range: [1, 20]  },
+    hard:   { ops: ['+', '-', '×', '÷'], range: [2, 12]  },
+  };
+
+  const OP_NAMES = { '+': 'addition', '-': 'subtraction', '×': 'multiplication', '÷': 'division' };
+
+  let state = {
+    level: 'easy',
+    correct: 0,
+    wrong: 0,
+    streak: 0,
+    total: 0,
+    answered: false,
+    question: null,
+  };
+
+  function rand(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generateQuestion(level) {
+    const { ops, range } = LEVELS[level];
+    const op = ops[Math.floor(Math.random() * ops.length)];
+    let a, b, answer;
+
+    if (op === '+') {
+      a = rand(range[0], range[1]);
+      b = rand(range[0], range[1]);
+      answer = a + b;
+    } else if (op === '-') {
+      a = rand(range[0], range[1]);
+      b = rand(range[0], a);           // ensure non-negative result
+      answer = a - b;
+    } else if (op === '×') {
+      a = rand(range[0], range[1]);
+      b = rand(range[0], range[1]);
+      answer = a * b;
+    } else {
+      // division: build from answer to avoid decimals
+      b = rand(range[0], range[1]);
+      answer = rand(range[0], range[1]);
+      a = b * answer;
+    }
+
+    return { a, b, op, answer };
+  }
+
+  function renderQuestion() {
+    const q = state.question;
+    document.getElementById('question-text').textContent = `${q.a} ${q.op} ${q.b} = ?`;
+    document.getElementById('op-label').textContent = OP_NAMES[q.op];
+
+    const input = document.getElementById('answer-input');
+    input.value = '';
+    input.className = '';
+    input.disabled = false;
+    input.focus();
+
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('submit-btn').style.display = '';
+
+    state.answered = false;
+  }
+
+  function updateScoreboard() {
+    document.getElementById('score-correct').textContent = state.correct;
+    document.getElementById('score-wrong').textContent   = state.wrong;
+    document.getElementById('score-streak').textContent  = state.streak;
+
+    const total = state.correct + state.wrong;
+    const pct = total === 0 ? 0 : Math.round((state.correct / total) * 100);
+    document.getElementById('progress-bar').style.width = pct + '%';
+  }
+
+  function submitAnswer() {
+    if (state.answered) return;
+
+    const input = document.getElementById('answer-input');
+    const raw = input.value.trim();
+    if (raw === '') return;
+
+    const guess = parseInt(raw, 10);
+    const feedback = document.getElementById('feedback');
+    state.answered = true;
+    state.total++;
+
+    if (guess === state.question.answer) {
+      state.correct++;
+      state.streak++;
+      input.classList.add('correct');
+      feedback.textContent = streakMessage(state.streak);
+      feedback.className = 'feedback correct';
+    } else {
+      state.wrong++;
+      state.streak = 0;
+      input.classList.add('wrong');
+      feedback.textContent = `Not quite — the answer was ${state.question.answer}.`;
+      feedback.className = 'feedback wrong';
+    }
+
+    input.disabled = true;
+    document.getElementById('submit-btn').style.display = 'none';
+    updateScoreboard();
+    setTimeout(nextQuestion, 1200);
+  }
+
+  function streakMessage(streak) {
+    if (streak >= 10) return `${streak} in a row! Unstoppable! 🔥`;
+    if (streak >= 5)  return `${streak} streak! Keep it up!`;
+    if (streak >= 3)  return `${streak} in a row! Nice!`;
+    return 'Correct!';
+  }
+
+  function nextQuestion() {
+    state.question = generateQuestion(state.level);
+    renderQuestion();
+  }
+
+  function setLevel(level) {
+    state.level = level;
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.level === level);
+    });
+    nextQuestion();
+  }
+
+  function resetScores() {
+    state.correct = 0;
+    state.wrong = 0;
+    state.streak = 0;
+    state.total = 0;
+    updateScoreboard();
+    document.getElementById('progress-bar').style.width = '0%';
+    nextQuestion();
+  }
+
+  // Event listeners
+  document.getElementById('submit-btn').addEventListener('click', submitAnswer);
+
+  document.getElementById('answer-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (state.answered) nextQuestion();
+      else submitAnswer();
+    }
+  });
+
+  document.getElementById('next-btn').addEventListener('click', nextQuestion);
+  document.getElementById('reset-btn').addEventListener('click', resetScores);
+
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => setLevel(btn.dataset.level));
+  });
+
+  // Init
+  state.question = generateQuestion(state.level);
+  renderQuestion();
+  updateScoreboard();
+</script>
+</body>
+</html>
